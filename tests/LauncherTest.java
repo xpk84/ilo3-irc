@@ -15,9 +15,9 @@ public final class LauncherTest {
         } finally {System.setProperty("java.specification.version",version);}
         String os=System.getProperty("os.name"),arch=System.getProperty("os.arch");
         try {
-            System.setProperty("os.name","Mac OS X");System.setProperty("os.arch","x86_64");
-            try {ILO3IRC.checkRuntime();throw new AssertionError("Intel macOS Java accepted");}
-            catch(IllegalArgumentException expectedFailure){System.out.println("PASS Intel macOS JVM rejected");}
+            System.setProperty("os.name","Mac OS X");System.setProperty("os.arch","i386");
+            try {ILO3IRC.checkRuntime();throw new AssertionError("32-bit macOS Java accepted");}
+            catch(IllegalArgumentException expectedFailure){System.out.println("PASS 32-bit macOS JVM rejected");}
         } finally {System.setProperty("os.name",os);System.setProperty("os.arch",arch);}
         System.out.println("LAUNCHER UNIT TESTS: 3 PASS");
     }

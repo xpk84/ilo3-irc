@@ -17,7 +17,7 @@ import java.util.prefs.Preferences;
 import java.util.regex.*;
 
 public final class ILO3IRC {
-    static final String VERSION = "1.2.1";
+    static final String VERSION = "1.3.0";
     private static final Preferences SETTINGS = Preferences.userRoot().node("io/github/xpk84/ilo3irc");
 
     public static void main(String[] args) {
@@ -65,11 +65,13 @@ public final class ILO3IRC {
     }
 
     static void checkRuntime() {
-        if(!System.getProperty("java.specification.version","").equals("1.8")) throw new IllegalArgumentException("Java 8 is required; install Azul Zulu JDK 8 ARM64");
-        // Scripts additionally compare executable slices with the physical Mac architecture.
+        if(!System.getProperty("java.specification.version","").equals("1.8")) throw new IllegalArgumentException("Java 8 is required; install a Java 8 JDK matching your Mac (ARM64 or Intel x86_64)");
+        // Supported JVM architectures only. The source and app shell launchers
+        // additionally require native slices and os.arch to match physical hardware.
         String arch=System.getProperty("os.arch","");
-        if(System.getProperty("os.name","").equals("Mac OS X") && !arch.equals("aarch64") && !arch.equals("arm64")) {
-            throw new IllegalArgumentException("This macOS launcher requires ARM64 Java 8, not an Intel/Rosetta JVM");
+        if(System.getProperty("os.name","").equals("Mac OS X") &&
+                !arch.equals("aarch64") && !arch.equals("arm64") && !arch.equals("x86_64") && !arch.equals("amd64")) {
+            throw new IllegalArgumentException("This macOS launcher requires 64-bit Java 8 (ARM64 or Intel x86_64)");
         }
     }
 

@@ -43,6 +43,11 @@ python3 tests/test-packaging.py -v
   (including a hostname covered by the same certificate SAN); bounded response;
   legacy-only endpoint refused without opt-in, accepted with it; SSLv3 disabled.
 - Main: escaped credential JSON, runtime guards, headless help/version/check/error.
+  Synthetic JVM properties test Java 8 acceptance for aarch64/arm64/x86_64/amd64,
+  rejection of 32-bit/unknown architectures and non-Java8 on both families, and
+  the real Java CLI --check path. The earlier blanket Intel rejection assertion
+  is replaced by a 32-bit rejection assertion; physical-host shell checks remain.
+  These tests run on the available ARM JVM, not on native Intel hardware.
 - HTTP diagnostics: real launcher connection stages against a loopback HTTPS fixture;
   EN/RU messages for login, console-page and JAR failures (401/403/404/500/302/307).
   Verify stage request counts, password clearing, no retries, no redirect following,

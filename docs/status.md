@@ -1,4 +1,16 @@
-# Version 1.2.1 — localized HTTP failure diagnostics
+# Version 1.3.0 — Intel Mac launcher support
+
+- The Java guard now accepts 64-bit ARM and Intel JVMs. Source and bundled shell
+  launchers still require the Java binary and runtime architecture to match the
+  physical Mac; Intel Java on ARM hardware remains rejected before execution.
+- Java 8 remains required; 32-bit and unsupported macOS JVM architectures are
+  rejected. The same Java class files serve both supported architectures.
+- Native Intel launch, GUI and real KVM have **not** been hardware-validated.
+  Intel acceptance tests here use synthetic JVM properties on an ARM64 JVM;
+  they are policy/CLI evidence, not proof of Intel execution.
+- This source publication does not replace the installed working application.
+
+## Version 1.2.1 — localized HTTP failure diagnostics
 
 - Login HTTP 401/403 now suggests checking the username, password and account
   permissions, rather than incorrectly reporting a redirect.

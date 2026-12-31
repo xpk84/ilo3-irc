@@ -1,7 +1,7 @@
 # ilo3-irc
 
 Standalone Java 8 host for the HP **iLO 3 and iLO 4** Java Integrated Remote
-Console on **macOS / Apple Silicon**. No Wine, Rosetta, browser plugin or
+Console on **macOS / Apple Silicon and Intel**. No Wine, Rosetta, browser plugin or
 OpenWebStart.
 
 The controller's HP applet is downloaded at runtime, not distributed in this
@@ -10,11 +10,25 @@ and an iLO 4 DL360e Gen8, firmware 2.81 (`intgapp4_232.jar`, TLS 1.2, session
 cookie handled automatically); see `docs/status.md` for the exact validation
 status. Other firmware/macOS combinations are not a compatibility guarantee.
 
+## Mac architecture support
+
+| Mac | Required native Java 8 | Validation |
+| --- | --- | --- |
+| Apple Silicon | ARM64 / AArch64 | Launcher tests and earlier live iLO 3/4 KVM acceptance on Apple Silicon. |
+| Intel (64-bit) | x86_64 / amd64 | Enabled in 1.3.0; runtime-policy tests pass, but **native Intel launch and KVM have not yet been hardware-validated**. |
+
+Use `ilo3-irc.sh` or the installed `.app`: both compare the Java binary and JVM
+architecture with the physical Mac before starting the launcher. Intel Java on
+Apple Silicon (including through Rosetta) remains rejected. Direct `java -cp`
+invocation bypasses those shell checks and is not the supported launch path.
+The launcher classes are portable Java 8 bytecode; there is no separate
+Intel-specific Java-class build, and the Java runtime is not bundled.
+
 ## Install these prerequisites on macOS
 
 | Component | Needed? |
 | --- | --- |
-| **Azul Zulu JDK 8, macOS ARM64 / AArch64** | **Yes** for the tested setup. Includes `java` and `javac`; a JRE alone cannot build the project. Keep Java installed after installing the `.app`. |
+| **Java 8 JDK matching your Mac** | **Yes** for building: ARM64 / AArch64 on Apple Silicon, x86_64 on Intel. Azul Zulu is the tested ARM setup. Includes `java` and `javac`; a JRE alone cannot build the project. Keep a matching Java 8 runtime installed after installing the `.app`. |
 | Git | For cloning; alternatively download the repository ZIP. |
 | Homebrew | Optional installer for Zulu. Azul's own installer works too. |
 | Xcode Command Line Tools | For Apple Git/Homebrew if requested. Full Xcode is not needed. |
@@ -30,15 +44,22 @@ installer before continuing. On Apple Silicon use native Homebrew:
 arch -arm64 /opt/homebrew/bin/brew install --cask zulu@8
 ```
 
+On an Intel Mac, use its native Homebrew without the ARM prefix:
+
+```bash
+brew install --cask zulu@8
+```
+
 See the [official cask](https://formulae.brew.sh/cask/zulu@8). Installation may
 ask for macOS administrator authorization; **do not run the console with sudo**.
 
 ### Without Homebrew
 
-Download **Zulu JDK 8 / macOS / ARM 64-bit (AArch64)** from
+Download **Zulu JDK 8 / macOS**, selecting **ARM 64-bit (AArch64)** for Apple Silicon
+or **Intel 64-bit (x86_64)** for an Intel Mac, from
 [Azul](https://www.azul.com/downloads/?package=jdk#zulu) and follow
 [Azul's installation instructions](https://docs.azul.com/core/install/macos).
-Choose **JDK**, not JRE or an Intel build. Its normal location is:
+Choose **JDK**, not JRE, when building from source. Its normal location is:
 
 ```text
 /Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home
@@ -53,7 +74,8 @@ JDK8="/Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home"
 file "$JDK8/bin/java"
 ```
 
-Both versions must be **1.8.0…** and the executable must include **arm64**.
+Both versions must be **1.8.0…**. The executable must include **arm64** on Apple
+Silicon or **x86_64** on an Intel Mac.
 The development setup uses Zulu 8.96.0.205 / OpenJDK 1.8.0_504. Other installed
 JDKs can remain; you do not need to change global `JAVA_HOME`.
 For a nonstandard JDK location use `export JDK8="/your/jdk8/Contents/Home"`.
