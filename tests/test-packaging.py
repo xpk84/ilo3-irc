@@ -6,6 +6,7 @@ Python is a development dependency only. Synthetic Java prevents GUI launch even
 when testing broken launchers; the real sources are exercised separately by --check.
 """
 import os
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -60,17 +61,30 @@ class Packaging(unittest.TestCase):
         self.assertIn('missing JDK', result.stdout)
         self.assertFalse((self.repo / 'build').exists())
 
+    def native_version_fixture(self, executable, version):
+        # Version tests must pass the real native-architecture gate first.
+        # A shell script is intentionally not an acceptable JVM/compiler binary.
+        command = ['/usr/bin/cc']
+        if sys.platform == 'darwin':
+            arm = subprocess.run(['/usr/sbin/sysctl', '-n', 'hw.optional.arm64'],
+                                 capture_output=True, text=True).stdout.strip() == '1'
+            command += ['-arch', 'arm64' if arm else 'x86_64']
+        command += ['-x', 'c', '-', '-o', str(executable)]
+        source = '#include <stdio.h>\nint main(void) { puts(' + json.dumps(version) + '); return 0; }\n'
+        result = subprocess.run(command, input=source, text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_non_java8_runtime_is_rejected(self):
         fake = self.base / 'fake'
         (fake / 'bin').mkdir(parents=True)
         for name in ('java', 'javac'):
             program = fake / 'bin' / name
-            program.write_text('#!/bin/sh\nprintf \'openjdk version "21.0.1"\\n\'\n')
-            program.chmod(0o755)
+            self.native_version_fixture(program, 'openjdk version "21.0.1"')
         result = self.run_script('ilo3-irc.sh', '--check', env=dict(self.env, JDK8=str(fake)))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Java 8', result.stdout)
         self.assertIn('version', result.stdout)
+        self.assertIn('21.0.1', result.stdout)
 
     def test_x86_runtime_rejected_on_arm_hardware_even_under_rosetta(self):
         arm = subprocess.run(['/usr/sbin/sysctl', '-n', 'hw.optional.arm64'],
@@ -82,6 +96,37 @@ class Packaging(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertRegex(result.stdout, r'(?i)(arch|arm64)')
         self.assertNotIn('APP_STARTED', result.stdout)
+
+    def test_unverified_java_is_rejected_without_execution(self):
+        fake = self.base / 'unverified-java'
+        (fake / 'bin').mkdir(parents=True)
+        executable = fake / 'bin/java'
+        executable.write_text('#!/bin/sh\n: > "$EXECUTION_MARKER"\nexit 1\n')
+        executable.chmod(0o755)
+        for index, launcher in enumerate(('ilo3-irc.sh', str(self.install_candidate()))):
+            marker = self.base / ('java-was-executed-' + str(index))
+            env = dict(self.env, JDK8=str(fake), EXECUTION_MARKER=str(marker))
+            with self.subTest(launcher=launcher):
+                result = self.run_script(launcher, '--check', env=env)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertFalse(marker.exists(), 'unverified Java ran before architecture validation')
+                self.assertIn('cannot verify native architecture', result.stdout)
+                self.assertNotIn('APP_STARTED', result.stdout)
+
+    def test_unverified_compiler_is_rejected_without_execution(self):
+        fake = self.base / 'unverified-javac'
+        (fake / 'bin').mkdir(parents=True)
+        (fake / 'bin/java').symlink_to(JDK / 'bin/java')
+        executable = fake / 'bin/javac'
+        executable.write_text('#!/bin/sh\n: > "$EXECUTION_MARKER"\nexit 1\n')
+        executable.chmod(0o755)
+        marker = self.base / 'javac-was-executed'
+        result = self.run_script('ilo3-irc.sh', '--check',
+                                 env=dict(self.env, JDK8=str(fake), EXECUTION_MARKER=str(marker)))
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertFalse(marker.exists(), 'unverified javac ran before architecture validation')
+        self.assertIn('cannot verify native architecture', result.stdout)
+        self.assertFalse((self.repo / 'build').exists())
 
     def test_explicit_jdk_bundle_root_and_default_discovery(self):
         for root in (str(JDK.parents[1]), None):
@@ -183,11 +228,11 @@ class Packaging(unittest.TestCase):
         (root / 'bin').mkdir(parents=True)
         (root / 'bin/java').symlink_to(JDK / 'bin/java')
         compiler = root / 'bin/javac'
-        compiler.write_text('#!/bin/sh\nprintf "javac 21.0.1\\n"\n')
-        compiler.chmod(0o755)
+        self.native_version_fixture(compiler, 'javac 21.0.1')
         result = self.run_script('ilo3-irc.sh', '--check', env=dict(self.env, JDK8=str(root)))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('javac version 1.8', result.stdout)
+        self.assertIn('javac 21.0.1', result.stdout)
 
     def test_java_home_fallback(self):
         # Only hide the preferred Zulu path in the isolated fixture, then exercise

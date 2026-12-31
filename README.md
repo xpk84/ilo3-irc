@@ -245,7 +245,9 @@ bash tests/run-observation-tests.sh
 bash tests/run-tofu-ui-tests.sh
 bash tests/run-migration-tests.sh --launcher
 bash tests/run-probe-tests.sh
-# See docs/test-plan.md for packaging checks and acceptance gates.
+# Packaging tests also require Python 3 and cc (Xcode Command Line Tools):
+python3 tests/test-packaging.py -v
+# See docs/test-plan.md for all checks and acceptance gates.
 ```
 
 `--check` verifies runtime/build only. It is not a live KVM test. A hardware

@@ -14,6 +14,11 @@ separate from the offline checks below.
 
 ## Automated gates
 
+Packaging tests additionally need Python 3 and the macOS C compiler (`cc`, from
+Xcode Command Line Tools). Tiny native version fixtures pass the real binary
+architecture check before exercising Java/javac version rejection; neither tool
+is an added dependency for running the installed application.
+
 ```bash
 export JDK8=/Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home
 bash tests/run-support-tests.sh
@@ -54,6 +59,10 @@ python3 tests/test-packaging.py -v
   classes and resources, including the Russian translation bundle. Verify all
   `en|ru|auto` prefixes with the source checkout hidden and no compiler available;
   invalid language/check arguments fail and non-check arguments reach Java intact.
+  Java and javac architecture must be checked before either executable is run.
+  Non-native fixtures write a sentinel if executed; it must remain absent for
+  source/bundle Java checks and source compiler checks. Keep the real Intel Java
+  rejection test and its architecture diagnostic assertion unchanged.
 
 Gitleaks: full history, directory, staged diff and final commit. No suppressions.
 Reports belong outside the repository.

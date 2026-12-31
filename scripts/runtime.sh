@@ -42,6 +42,9 @@ ilo_validate_runtime() {
     ILO_JAVA_HOME="$(cd "$root" && pwd -P)" || return 1
     ILO_JAVA="$ILO_JAVA_HOME/bin/java"
     ILO_JAVAC="$ILO_JAVA_HOME/bin/javac"
+    # Inspect the binary before executing it: incompatible Intel Java may not
+    # start at all on ARM hosts without a working translation environment.
+    ilo_validate_arch "$ILO_JAVA" || return 1
     ILO_JAVA_VERSION="$("$ILO_JAVA" -version 2>&1)" || {
         ilo_runtime_error "cannot run $ILO_JAVA"; return 1;
     }
@@ -49,7 +52,6 @@ ilo_validate_runtime() {
         *'version "1.8.'*) ;;
         *) ilo_runtime_error "JDK8 has unsupported java version (expected Java 8): $ILO_JAVA_VERSION"; return 1 ;;
     esac
-    ilo_validate_arch "$ILO_JAVA" || return 1
     properties="$("$ILO_JAVA" -XshowSettings:properties -version 2>&1)" || {
         ilo_runtime_error "cannot query architecture: $ILO_JAVA"; return 1;
     }
@@ -64,6 +66,7 @@ ilo_validate_runtime() {
     esac
     if [ "$need_compiler" = yes ]; then
         [ -x "$ILO_JAVAC" ] || { ilo_runtime_error "JDK8 needs javac for source build: $ILO_JAVAC"; return 1; }
+        ilo_validate_arch "$ILO_JAVAC" || return 1
         compiler_version="$("$ILO_JAVAC" -version 2>&1)" || {
             ilo_runtime_error "cannot run javac: $ILO_JAVAC"; return 1;
         }
@@ -71,7 +74,6 @@ ilo_validate_runtime() {
             'javac 1.8.'*) ;;
             *) ilo_runtime_error "JDK8 needs javac version 1.8, found $compiler_version"; return 1 ;;
         esac
-        ilo_validate_arch "$ILO_JAVAC" || return 1
     fi
 }
 
