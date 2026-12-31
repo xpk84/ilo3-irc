@@ -274,6 +274,16 @@ final class SecureIlo {
     byte[] get(String path, int limit) throws IOException { return request("GET",path,null,limit); }
     byte[] postJson(String path, String json) throws IOException { return request("POST",path,json.getBytes("UTF-8"),1024*1024); }
 
+    static final class HttpFailure extends IOException {
+        private static final long serialVersionUID=1L;
+        final int status;
+        HttpFailure(int status) {
+            super("iLO returned HTTP " + status +
+                    (status>=300 && status<400 ? "; redirects are not allowed" : ""));
+            this.status=status;
+        }
+    }
+
     private byte[] request(String method, String path, byte[] body, int limit) throws IOException {
         HttpsURLConnection c = (HttpsURLConnection)url(path).openConnection();
         c.setSSLSocketFactory(sockets);
@@ -292,7 +302,7 @@ final class SecureIlo {
                 try(OutputStream out=c.getOutputStream()){out.write(body);}
             }
             int status=c.getResponseCode();
-            if (status<200 || status>=300) throw new IOException("iLO returned HTTP " + status + "; redirects are not allowed");
+            if (status<200 || status>=300) throw new HttpFailure(status);
             if (c.getContentLengthLong()>limit) throw new IOException("iLO response exceeds size limit");
             try(InputStream in=c.getInputStream(); ByteArrayOutputStream out=new ByteArrayOutputStream()) {
                 byte[] block=new byte[8192]; int n;

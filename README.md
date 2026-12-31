@@ -85,6 +85,15 @@ cd ilo3-irc
 ./ilo3-irc.sh 10.0.0.42
 ```
 
+### Connection errors
+
+A rejected login (HTTP 401/403) asks you to check the username, password and
+account permissions. Other HTTP failures identify the stage: login, fetching
+the console page, or downloading its JAR. Only HTTP 3xx replies mention a
+blocked redirect; HTTP 403 by itself does not indicate a redirect. These
+connection-stage messages follow the selected English/Russian launcher language.
+Diagnostics do not include the login response, password or session cookie.
+
 ### Launcher language
 
 The connection window and certificate/trust dialogs support English and Russian.

@@ -1,4 +1,18 @@
-# Version 1.2.0 — iLO 3/4, live-validated
+# Version 1.2.1 — localized HTTP failure diagnostics
+
+- Login HTTP 401/403 now suggests checking the username, password and account
+  permissions, rather than incorrectly reporting a redirect.
+- HTTP failures identify login, console-page or JAR-download stage in EN/RU;
+  only 3xx replies mention blocked redirects. TLS trust, login requests and
+  session-cookie handling are unchanged. No response bodies or credentials
+  are added to diagnostics.
+- Loopback integration regression: 36 stage/status/language cases pass,
+  including no-retry/no-redirect and credential-redaction assertions.
+- This patch is verified with synthetic local replies; no deliberate failed
+  login attempts against real controllers are needed. Earlier hardware
+  acceptance below applies to the preceding versions.
+
+## Historical 1.2.0 — iLO 3/4, live-validated
 
 Implemented first-use acceptance, a visible registry, known-pin reuse, changed-pin blocking and separate explicit replacement. Independent review identified three defects: incomplete legacy-pin migration, late legacy-TLS opt-in after JSSE initialization, and replacement ignoring the selected TLS policy. All three fixes are integrated and their regression tests pass. Final focused independent rereview passed with no security or logic blockers.
 

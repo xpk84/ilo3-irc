@@ -17,7 +17,7 @@ import java.util.prefs.Preferences;
 import java.util.regex.*;
 
 public final class ILO3IRC {
-    static final String VERSION = "1.2.0";
+    static final String VERSION = "1.2.1";
     private static final Preferences SETTINGS = Preferences.userRoot().node("io/github/xpk84/ilo3irc");
 
     public static void main(String[] args) {
@@ -99,6 +99,20 @@ public final class ILO3IRC {
         return "{\"method\":\"login\",\"user_login\":"+IloSupport.jsonString(user)+",\"password\":"+IloSupport.jsonString(password)+"}";
     }
 
+    // Only trusted stage labels and the numeric status reach diagnostics, never
+    // response bodies, redirect locations, request paths or session credentials.
+    private static IOException httpFailure(String stage,SecureIlo.HttpFailure failure) {
+        String status=Integer.toString(failure.status);
+        String message;
+        if ("login".equals(stage) && (failure.status==401 || failure.status==403))
+            message=Messages.text("http.loginRejected",status);
+        else {
+            String key=failure.status>=300 && failure.status<400 ? "http.redirect" : "http.failed";
+            message=Messages.text(key,Messages.text("http.stage."+stage),status);
+        }
+        return new IOException(message,failure);
+    }
+
     private static void connect(ConnectionDialog.Request c,KnownControllers registry) throws Exception {
         KnownControllers.Entry trusted=registry.find(c.host);
         if(trusted==null || !trusted.fingerprint.equals(c.pin)) throw new IOException("Controller trust changed before login; reconnect and review the registry");
@@ -106,6 +120,7 @@ public final class ILO3IRC {
         String body=loginBody(c.user,new String(c.password));
         String response;
         try { response=new String(transport.postJson("/json/login_session",body),StandardCharsets.UTF_8); }
+        catch (SecureIlo.HttpFailure ex) { throw httpFailure("login",ex); }
         finally { Arrays.fill(c.password,'\0'); body=null; }
         Matcher session=Pattern.compile("\"session_key\"\\s*:\\s*\"([0-9a-fA-F]{16,128})\"").matcher(response);
         if(!session.find()) throw new IOException("Login rejected or unexpected iLO response; check account permissions");
@@ -114,11 +129,16 @@ public final class ILO3IRC {
         registry.markConnected(c.host,c.pin,System.currentTimeMillis(),c.legacy);
         SETTINGS.put("lastHost",c.host);
         // Fetch applet metadata with authenticated TLS. Session response is never logged.
-        String html=new String(transport.get("/html/java_irc.html",2*1024*1024),StandardCharsets.UTF_8);
+        String html;
+        try { html=new String(transport.get("/html/java_irc.html",2*1024*1024),StandardCharsets.UTF_8); }
+        catch (SecureIlo.HttpFailure ex) { throw httpFailure("page",ex); }
         String jarPath=IloSupport.jarPath(html);
         // Never reuse JARs downloaded by the old trust-all prototype or by another certificate.
         Path root=Paths.get(System.getProperty("user.home"),".cache","ilo3-irc","pinned-v1",c.pin.toLowerCase(Locale.ROOT));
-        Path cached=IloSupport.cachedJar(root,c.host,jarPath,() -> transport.get(jarPath,16*1024*1024));
+        Path cached=IloSupport.cachedJar(root,c.host,jarPath,() -> {
+            try { return transport.get(jarPath,16*1024*1024); }
+            catch (SecureIlo.HttpFailure ex) { throw httpFailure("jar",ex); }
+        });
         Map<String,String> params=IloSupport.parseAppletParams(html);
         params.put("RCINFO1",sessionKey);
         Matcher port=Pattern.compile("\"remote_port\"\\s*:\\s*(\\d+)").matcher(response);

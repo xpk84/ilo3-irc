@@ -14,7 +14,7 @@ HELP=$("${JAVA[@]}" ILO3IRC --help)
 [[ "$HELP" == *"Usage:"* && "$HELP" == *"independently verified"* ]]
 printf '%s\n' 'PASS --help without GUI/network'
 VERSION=$("${JAVA[@]}" ILO3IRC --version)
-[[ "$VERSION" == "ilo3-irc 1.2.0" ]]
+[[ "$VERSION" == "ilo3-irc 1.2.1" ]]
 printf '%s\n' 'PASS --version without GUI/network'
 CHECK=$("${JAVA[@]}" ILO3IRC --check)
 [[ "$CHECK" == *"runtime/classes OK"* ]]
@@ -25,7 +25,7 @@ fi
 printf '%s\n' 'PASS invalid arguments fail closed' 'LAUNCHER CLI TESTS: 4 PASS'
 for language in en ru auto; do
     VERSION=$("${JAVA[@]}" ILO3IRC --language "$language" --version)
-    [[ "$VERSION" == "ilo3-irc 1.2.0" ]]
+    [[ "$VERSION" == "ilo3-irc 1.2.1" ]]
     HELP=$("${JAVA[@]}" ILO3IRC --language "$language" --help)
     [[ "$HELP" == *"--language en|ru|auto"* ]]
 done

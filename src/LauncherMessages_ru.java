@@ -41,6 +41,12 @@ public class LauncherMessages_ru extends ListResourceBundle {
             {"replacement.accept", "Заменить сохранённый сертификат"},
             {"replacement.title", "Подтвердите замену доверия"},
             {"status.replaced", "Сертификат заменён по вашему подтверждению. Подключение не выполнялось."},
+            {"http.loginRejected", "iLO отклонил вход (HTTP {0}). Проверьте логин, пароль и права учётной записи."},
+            {"http.stage.login", "Вход"},
+            {"http.stage.page", "Получение страницы консоли"},
+            {"http.stage.jar", "Загрузка JAR консоли"},
+            {"http.failed", "{0}: iLO вернул HTTP {1}."},
+            {"http.redirect", "{0}: iLO вернул перенаправление (HTTP {1}). Переход по нему заблокирован."},
             {"startup.error", "Ошибка подключения/запуска: {0}"}
         };
     }

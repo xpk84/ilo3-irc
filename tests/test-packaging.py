@@ -250,7 +250,7 @@ class Packaging(unittest.TestCase):
         for language in ('en', 'ru', 'auto'):
             result = self.run_script(str(launcher), '--language', language, '--version')
             self.assertEqual(result.returncode, 0, result.stdout)
-            self.assertIn('ilo3-irc 1.2.0', result.stdout)
+            self.assertIn('ilo3-irc 1.2.1', result.stdout)
 
     def test_language_prefixed_check_rejects_missing_bundled_class(self):
         shutil.rmtree(self.repo / 'src')

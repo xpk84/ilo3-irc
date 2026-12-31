@@ -19,6 +19,7 @@ export JDK8=/Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home
 bash tests/run-support-tests.sh
 bash tests/run-security-tests.sh
 bash tests/run-main-tests.sh
+bash tests/run-http-error-tests.sh
 bash tests/run-trust-tests.sh
 bash tests/run-registry-tests.sh
 bash tests/run-observation-tests.sh
@@ -37,6 +38,11 @@ python3 tests/test-packaging.py -v
   (including a hostname covered by the same certificate SAN); bounded response;
   legacy-only endpoint refused without opt-in, accepted with it; SSLv3 disabled.
 - Main: escaped credential JSON, runtime guards, headless help/version/check/error.
+- HTTP diagnostics: real launcher connection stages against a loopback HTTPS fixture;
+  EN/RU messages for login, console-page and JAR failures (401/403/404/500/302/307).
+  Verify stage request counts, password clearing, no retries, no redirect following,
+  no response bodies/session credentials/Location in diagnostics, and unchanged JVM locale.
+  The fixture isolates preferences, registry and cache; no real controllers are contacted.
 - Launcher language: English/Russian key and placeholder parity, display-locale
   selection, English fallback independent of the JVM default, explicit
   `--language en|ru|auto` validation, and localized startup error wrappers.

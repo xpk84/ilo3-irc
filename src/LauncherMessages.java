@@ -42,6 +42,12 @@ public class LauncherMessages extends ListResourceBundle {
             {"replacement.accept", "Replace saved certificate"},
             {"replacement.title", "Confirm trust replacement"},
             {"status.replaced", "Certificate replaced with your approval. No connection was made."},
+            {"http.loginRejected", "iLO rejected the login (HTTP {0}). Check your username, password and account permissions."},
+            {"http.stage.login", "Login"},
+            {"http.stage.page", "Fetching the console page"},
+            {"http.stage.jar", "Downloading the console JAR"},
+            {"http.failed", "{0}: iLO returned HTTP {1}."},
+            {"http.redirect", "{0}: iLO returned a redirect (HTTP {1}). Following it is blocked."},
             {"startup.error", "Connection/startup failed: {0}"}
         };
     }
